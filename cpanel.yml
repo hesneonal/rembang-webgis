@@ -1,0 +1,5 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/pwegpszr/public_html/rembang/
+    - /bin/cp -R web/* $DEPLOYPATH
