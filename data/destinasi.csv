@@ -1,0 +1,25 @@
+id,nama,kategori,kecamatan,alamat,deskripsi,latitude,longitude,sumber,status_koordinat
+R01,Museum R.A. Kartini,Sejarah & Budaya,Rembang,Jl. Gatot Subroto No.8 Kutoharjo,Museum perjuangan dan peninggalan R.A. Kartini,-6.70572,111.34968,OpenStreetMap,terverifikasi
+R02,Makam R.A. Kartini,Sejarah & Budaya,Bulu,Desa Bulu,Makam R.A. Kartini di kompleks pemakaman keluarga,-6.862473,111.406380,Listing tempat Meta,terverifikasi listing - cek visual QGIS
+R03,Rumah Merah Heritage Lasem,Sejarah & Budaya,Lasem,Jl. Jatirogo Karangturi,Rumah heritage Tionghoa Lasem,-6.70010,111.44637,OpenStreetMap,terverifikasi
+R04,Gedung Artefak Plawangan,Sejarah & Budaya,Kragan,Desa Plawangan,Museum situs prasejarah Plawangan dengan temuan rangka manusia dan nekara perunggu,-6.674407,111.591894,Listing tempat,terverifikasi listing - cek visual QGIS
+R05,Situs Perahu Kuno Punjulharjo,Sejarah & Budaya,Rembang,Desa Punjulharjo,Situs perahu kuno abad ke-7,-6.69381,111.40891,OpenStreetMap,terverifikasi
+R06,Makam Pangeran Sedo Laut,Sejarah & Budaya,Rembang,"Kutoharjo, belakang Masjid Agung Rembang",Makam tokoh penyebar Islam di Rembang,-6.705643,111.347359,Listing tempat Meta + Dinbudpar Rembang,terverifikasi listing - cek visual QGIS
+R07,Pantai Karang Jahe,Alam & Pantai,Rembang,Desa Punjulharjo,Pantai pasir putih dengan hutan cemara,-6.68730,111.41191,OpenStreetMap,terverifikasi
+R08,Taman Rekreasi Pantai Kartini,Alam & Pantai,Rembang,Jl. P. Diponegoro No.86 Tasikagung,Taman rekreasi pantai keluarga,-6.704079,111.341725,Listing tempat Meta + Wikivoyage,titik kawasan - cek visual QGIS
+R09,Pantai Caruban,Alam & Pantai,Lasem,Desa Gedongmulyo,Pantai di pesisir Lasem,-6.67872,111.42853,OpenStreetMap,terverifikasi
+R10,Pantai Binangun,Alam & Pantai,Lasem,Desa Binangun,Pantai di jalur Lasem-Tuban,-6.64923,111.46681,OpenStreetMap,terverifikasi
+R11,Hutan Mangrove Pasarbanggi,Alam & Pantai,Rembang,"Dukuh Kaliuntu, Desa Pasarbanggi",Hutan mangrove dan Jembatan Merah,-6.699170,111.388080,Listing tempat Meta + Dinbudpar Rembang,titik kawasan Jembatan Merah - cek visual QGIS
+R12,Pantai Pasir Putih Wates,Alam & Pantai,Kaliori,Jl. Raya Pati-Rembang Tasikharjo,Pantai pasir putih dengan cemara laut dan penyeberangan ke Pulau Gede,-6.688794,111.281013,OpenStreetMap,terverifikasi
+R13,Pasujudan Sunan Bonang,Religi,Lasem,Desa Bonang,Tempat sujud Sunan Bonang,-6.660252,111.467635,Google Maps + listing tempat Meta,titik kompleks - cek visual QGIS
+R14,Masjid Agung Rembang,Religi,Rembang,"Jl. Jenderal Sudirman, Kutoharjo",Masjid agung Kabupaten Rembang,-6.705801,111.347981,Listing tempat Meta,terverifikasi listing - cek visual QGIS
+R15,Masjid Jami Lasem,Religi,Lasem,"Kauman, Desa Karangturi (Masjid Jami Baiturrahman)",Masjid jami bersejarah Lasem,-6.698063,111.447438,Wikivoyage + listing tempat Meta,terverifikasi listing - cek visual QGIS
+R16,Klenteng Cu An Kiong,Religi,Lasem,"Jl. Dasun No.19, Desa Soditan",Klenteng tertua di Lasem,-6.694313,111.443813,Wikivoyage + listing tempat Meta,terverifikasi listing - cek visual QGIS
+R17,Makam KH. Zubair Dahlan,Religi,Sarang,Kompleks Makam Simpek Karangmangu,Makam ayahanda KH. Maimoen Zubair tujuan ziarah di Sarang,-6.744450,111.674183,Listing tempat,terverifikasi listing - cek visual QGIS
+R18,Vihara Ratanavana Arama,Religi,Lasem,"Dukuh Tluweng RT.01/RW.01, Ngasingan, Sendangcoyo",Vihara dengan patung Buddha tidur,-6.705188,111.473312,Wikivoyage + listing tempat Meta,titik kompleks - cek visual QGIS
+R19,Sentra Kuliner Lontong Tuyuhan,Kuliner & Belanja,Sedan,Desa Tuyuhan,Sentra kuliner lontong Tuyuhan,-6.77984,111.55700,OpenStreetMap,terverifikasi
+R20,Warung Sawah Meteseh,Kuliner & Belanja,Kaliori,Desa Meteseh,Rumah makan keluarga di tengah persawahan dengan kolam renang anak,-6.751398,111.245625,Listing tempat,terverifikasi listing - cek visual QGIS
+R21,Pasar Brumbung,Kuliner & Belanja,Kaliori,Desa Banggi,Pasar tradisional Brumbung,-6.74778,111.29549,OpenStreetMap,terverifikasi
+R22,Pasar Pamotan,Kuliner & Belanja,Pamotan,Jl. Pamotan-Lasem Sumberejo,Pasar tradisional pusat perdagangan Kecamatan Pamotan,-6.757148,111.489073,OpenStreetMap,terverifikasi
+R23,Taman Batik Akar Kartini,Kuliner & Belanja,Bulu,"Desa Bulu, satu kompleks Makam R.A. Kartini",Taman tematik batik,-6.862198,111.406736,Listing tempat Meta + Dinbudpar Rembang,terverifikasi listing - cek visual QGIS
+R24,Pelabuhan Tasikagung,Kuliner & Belanja,Rembang,Jl. P. Diponegoro Tasikagung,Pelabuhan perikanan Tasikagung,-6.70350,111.33741,OpenStreetMap,terverifikasi

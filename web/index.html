@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peta Pariwisata Kabupaten Rembang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="map"></div>
+
+<header id="judul">
+  <p class="kicker">Responsi Praktikum SIG · Topik 5</p>
+  <h1>Pariwisata<br>Kabupaten Rembang</h1>
+  <p class="sub">24 destinasi dalam empat kategori, dari pesisir Kaliori sampai Sarang.</p>
+</header>
+
+<aside id="panel-filter">
+  <h2>Filter Peta</h2>
+  <p class="label-grup">Layer &amp; Basemap</p>
+  <div id="layer-control"></div>
+  <p class="label-grup">Legenda</p>
+  <ul id="legenda-isi"></ul>
+</aside>
+
+<section id="panel-cari">
+  <div id="kotak-cari">
+    <input type="search" id="cari" placeholder="Cari destinasi, misal: kartini, lasem, pantai..." aria-label="Pencarian destinasi" autocomplete="off">
+    <div id="rekomendasi" hidden></div>
+  </div>
+  <p id="hasil"></p>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

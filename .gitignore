@@ -1,0 +1,27 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# QGIS backup dan file sementara
+*.qgz~
+*.qgs~
+*.qgd
+*.aux.xml
+*.gpkg-wal
+*.gpkg-shm
+
+# Env dan log
+.env
+*.log
+
+# Arsip
+*.zip
+*.rar
+*.7z

@@ -1,0 +1,222 @@
+:root {
+  --kaca: rgba(250, 250, 252, 0);
+  --kaca-tebal: rgba(250, 250, 252, .82);
+  --tinta: #1d1d1f;
+  --tinta-lembut: #6e6e73;
+  --biru: #0071e3;
+  --garis: rgba(255, 255, 255, .65);
+  --bayang: 0 12px 40px rgba(0, 0, 0, .16), 0 2px 10px rgba(0, 0, 0, .08);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; color: var(--tinta);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+#map { position: fixed; inset: 0; background: #dfe9e4; }
+
+.kaca, #judul, #panel-filter, #rekomendasi {
+  background: var(--kaca);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  border: 1px solid var(--garis);
+  box-shadow: var(--bayang);
+}
+
+/* Judul kiri atas */
+#judul {
+  position: fixed; z-index: 1000; top: 16px; left: 16px; max-width: 330px;
+  padding: 18px 20px 16px; border-radius: 24px;
+}
+#judul .kicker { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--tinta-lembut); }
+#judul h1 { margin: 5px 0 6px; font-size: 29px; font-weight: 800; letter-spacing: -.02em; line-height: 1.08; }
+#judul .sub { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--tinta-lembut); }
+
+/* Panel filter kanan atas */
+#panel-filter {
+  position: fixed; z-index: 1000; top: 16px; right: 16px; width: 238px;
+  padding: 16px; border-radius: 24px;
+}
+#panel-filter h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.label-grup { margin: 14px 0 7px; font-size: 12px; font-weight: 600; color: var(--tinta-lembut); }
+#filter-kategori { display: grid; gap: 7px; }
+.chip {
+  display: flex; align-items: center; gap: 9px; text-align: left;
+  border: 0; border-radius: 14px; padding: 9px 12px;
+  background: rgba(255, 255, 255, .55); color: var(--tinta) !important;
+  font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  transition: opacity .18s ease, background .18s ease, transform .18s ease;
+}
+.chip:hover { background: rgba(255, 255, 255, .85); }
+.chip:active { transform: scale(.98); }
+.chip .titik { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); flex: none; }
+.chip[aria-pressed="false"] { opacity: .38; }
+
+/* Segmented control ala iOS */
+.segmen {
+  display: flex; padding: 3px; gap: 3px;
+  background: rgba(120, 120, 128, .16); border-radius: 12px;
+}
+.segmen button {
+  flex: 1; padding: 6px 0; border: 0; border-radius: 9px; background: transparent;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--tinta); cursor: pointer;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+.segmen button[aria-pressed="true"] {
+  background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.04);
+}
+
+/* Saklar ala iOS */
+.saklar { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.saklar input {
+  appearance: none; width: 46px; height: 28px; margin: 0; border-radius: 999px;
+  background: rgba(120, 120, 128, .32); position: relative; cursor: pointer;
+  transition: background .2s ease; flex: none;
+}
+.saklar input::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px;
+  border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  transition: transform .2s ease;
+}
+.saklar input:checked { background: #34c759; }
+.saklar input:checked::after { transform: translateX(18px); }
+
+#legenda-isi { margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--tinta-lembut); }
+#legenda-isi li { display: flex; align-items: center; gap: 7px; margin: 4px 0; }
+#legenda-isi .titik { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+
+/* Pencarian bawah tengah */
+#panel-cari { position: fixed; z-index: 1000; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(540px, calc(100vw - 24px)); }
+#kotak-cari { position: relative; }
+#cari {
+  width: 100%; padding: 15px 22px; font: inherit; font-size: 15.5px; color: var(--tinta);
+  border: 1px solid var(--garis); border-radius: 999px;
+  background: var(--kaca-tebal);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: var(--bayang); outline: none;
+}
+#cari::placeholder { color: #8e8e93; }
+#cari:focus { box-shadow: var(--bayang), 0 0 0 4px rgba(0, 113, 227, .28); }
+#rekomendasi {
+  position: absolute; left: 6px; right: 6px; bottom: calc(100% + 10px);
+  border-radius: 20px; overflow: hidden;
+}
+#rekomendasi button {
+  display: flex; width: 100%; align-items: baseline; gap: 8px; text-align: left;
+  padding: 11px 16px; border: 0; border-bottom: .5px solid rgba(60, 60, 67, .14);
+  background: none; font: inherit; cursor: pointer;
+}
+#rekomendasi button:last-child { border-bottom: 0; }
+#rekomendasi button:hover { background: rgba(255, 255, 255, .65); }
+#rekomendasi .nama { font-weight: 600; font-size: 14.5px; }
+#rekomendasi .meta { font-size: 12.5px; color: var(--tinta-lembut); }
+#hasil { margin: 9px 0 0; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--tinta); text-shadow: 0 1px 8px rgba(255,255,255,.95), 0 0 2px rgba(255,255,255,.95); }
+
+/* Marker pin */
+.pin {
+  width: 20px; height: 20px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  border: 2.5px solid #fff; box-shadow: 0 3px 9px rgba(0,0,0,.4);
+}
+.pin::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #fff; }
+
+/* Popup kaca */
+.leaflet-popup-content-wrapper {
+  border-radius: 20px; background: var(--kaca-tebal);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: var(--bayang);
+}
+.leaflet-popup-tip { background: var(--kaca-tebal); }
+.popup h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.popup p { margin: 3px 0; font-size: 13.5px; line-height: 1.45; }
+.popup .kat { font-weight: 700; }
+.popup a {
+  display: inline-block; margin-top: 8px; padding: 8px 16px; border-radius: 999px;
+  background: var(--biru); color: #fff; text-decoration: none; font-size: 13px; font-weight: 600;
+}
+.popup a:hover { background: #0077ed; }
+
+/* Kontrol bawaan Leaflet dibuat menyatu */
+.leaflet-bar { border: 1px solid var(--garis) !important; border-radius: 14px !important; overflow: hidden; box-shadow: var(--bayang) !important; }
+.leaflet-bar a {
+  background: var(--kaca-tebal) !important; color: var(--tinta) !important; border: 0 !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+}
+.leaflet-control-scale-line {
+  background: rgba(250,250,252,.55); border-color: rgba(60,60,67,.4); color: var(--tinta);
+  font-family: inherit; border-radius: 0 0 6px 6px;
+}
+.leaflet-control-attribution { background: rgba(250,250,252,.55) !important; font-family: inherit; }
+
+@media (max-width: 720px) {
+  #judul { max-width: 238px; padding: 14px 16px; }
+  #judul h1 { font-size: 22px; } #judul .sub { display: none; }
+  #panel-filter { width: 204px; }
+}
+
+/* L.control.layers ditanam di panel filter, gaya kaca menyatu */
+#layer-control .leaflet-control-layers {
+  position: static; float: none; margin: 0; padding: 10px 12px;
+  background: rgba(255,255,255,.55); border: 0; border-radius: 14px;
+  box-shadow: none; font: inherit; font-size: 13.5px; color: var(--tinta);
+}
+#layer-control .leaflet-control-layers-list { display: block; }
+#layer-control .leaflet-control-layers label { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-weight: 600; cursor: pointer; }
+#layer-control .leaflet-control-layers-separator { border-top: .5px solid rgba(60,60,67,.18); margin: 8px 0; }
+#layer-control input { accent-color: var(--biru); width: 16px; height: 16px; margin: 0; }
+
+/* Palet khusus basemap Satelit (dark frosted glass agar teks kontras dan nyaman dibaca) */
+body.basemap-satelit {
+  --kaca: rgba(16, 20, 26, .52);
+  --kaca-tebal: rgba(20, 25, 33, .84);
+  --tinta: #f5f5f7;
+  --tinta-lembut: #c2cad6;
+  --biru: #3b9eff;
+  --garis: rgba(255, 255, 255, .2);
+  --bayang: 0 14px 40px rgba(0, 0, 0, .48), 0 2px 10px rgba(0, 0, 0, .3);
+}
+body.basemap-satelit #map { background: #10171d; }
+body.basemap-satelit #layer-control .leaflet-control-layers {
+  background: rgba(255, 255, 255, .08);
+  color: var(--tinta);
+}
+body.basemap-satelit #layer-control .leaflet-control-layers-separator {
+  border-top-color: rgba(255, 255, 255, .16);
+}
+body.basemap-satelit #cari::placeholder { color: rgba(235, 235, 245, .55); }
+body.basemap-satelit #cari:focus { box-shadow: var(--bayang), 0 0 0 4px rgba(59, 158, 255, .32); }
+body.basemap-satelit #rekomendasi { background: var(--kaca-tebal); }
+body.basemap-satelit #rekomendasi button {
+  color: var(--tinta);
+  border-bottom-color: rgba(255, 255, 255, .12);
+}
+body.basemap-satelit #rekomendasi button:hover { background: rgba(255, 255, 255, .12); }
+body.basemap-satelit #hasil {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .92), 0 0 3px rgba(0, 0, 0, .92);
+}
+body.basemap-satelit .leaflet-popup-content-wrapper {
+  color: var(--tinta);
+  border: 1px solid var(--garis);
+}
+body.basemap-satelit .leaflet-container a.leaflet-popup-close-button { color: var(--tinta-lembut); }
+body.basemap-satelit .leaflet-container a.leaflet-popup-close-button:hover { color: var(--tinta); }
+body.basemap-satelit .popup .kat { filter: brightness(1.38) saturate(1.1); }
+body.basemap-satelit .popup a:hover { background: #5aadff; }
+body.basemap-satelit .leaflet-tooltip {
+  background: var(--kaca-tebal);
+  color: var(--tinta);
+  border: 1px solid var(--garis);
+  box-shadow: var(--bayang);
+}
+body.basemap-satelit .leaflet-tooltip-top::before { border-top-color: var(--kaca-tebal); }
+body.basemap-satelit .leaflet-control-scale-line {
+  background: rgba(20, 25, 33, .72);
+  border-color: rgba(255, 255, 255, .45);
+  color: var(--tinta);
+}
+body.basemap-satelit .leaflet-control-attribution {
+  background: rgba(20, 25, 33, .72) !important;
+  color: var(--tinta-lembut);
+}
+body.basemap-satelit .leaflet-control-attribution a { color: var(--biru); }
