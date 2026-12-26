@@ -4,7 +4,7 @@
 // Kategori utama tampil di panel filter dan menyala sejak awal,
 // fasilitas di balik bagian "Fasilitas" dan mati secara default.
 const KATEGORI_UTAMA = ["Sejarah & Budaya", "Alam & Pantai", "Religi", "Kuliner", "Belanja & Pasar", "Penginapan"];
-const KATEGORI_FASILITAS = ["Kesehatan", "Pendidikan", "Transportasi & Layanan", "Taman & Ruang Publik", "Layanan Publik"];
+const KATEGORI_FASILITAS = ["Kesehatan", "Pendidikan", "Transportasi & Layanan", "Taman & Ruang Publik", "Layanan Publik", "Nama Generik"];
 const WARNA = {
   "Sejarah & Budaya": "#9E493D",
   "Alam & Pantai": "#2E7D6B",
@@ -17,7 +17,9 @@ const WARNA = {
   "Pendidikan": "#93A0B4",
   "Transportasi & Layanan": "#9AA0A6",
   "Taman & Ruang Publik": "#8FA98F",
-  "Layanan Publik": "#A8A29A"
+  "Layanan Publik": "#A8A29A",
+  // POI bernama generik ("Masjid", "Hotel") diturunkan ke Fasilitas, kategori aslinya tetap di popup
+  "Nama Generik": "#9AA0A6"
 };
 
 const peta = L.map("map", { zoomControl: false });
@@ -110,7 +112,7 @@ async function muatData() {
   const [data, batas, pois] = await Promise.all([
     fetch("data/dataset.geojson").then(r => r.json()),
     fetch("data/batas_kabupaten.geojson").then(r => r.json()),
-    fetch("data/pois.geojson?v=20261226b").then(r => r.json())
+    fetch("data/pois.geojson?v=20261226c").then(r => r.json())
   ]);
 
   batasLayer = L.geoJSON(batas, {
@@ -138,14 +140,17 @@ async function muatData() {
     const p = fitur.properties;
     if (!layerKategori[p.kategori]) continue;
     const [lng, lat] = fitur.geometry.coordinates;
-    const fasilitas = KATEGORI_FASILITAS.includes(p.kategori);
-    const marker = L.marker([lat, lng], { icon: ikon(p.kategori, fasilitas ? "fasilitas" : "poi") })
+    // Nama generik di kategori utama turun ke layer Fasilitas "Nama Generik";
+    // p.kategori asli dipertahankan buat popup/search.
+    p.layer = p.generik && KATEGORI_UTAMA.includes(p.kategori) ? "Nama Generik" : p.kategori;
+    const fasilitas = KATEGORI_FASILITAS.includes(p.layer);
+    const marker = L.marker([lat, lng], { icon: ikon(p.layer, fasilitas ? "fasilitas" : "poi") })
       .bindPopup(isiPopup(p, lat, lng))
       .bindTooltip(p.nama, { direction: "top", offset: [0, -12] });
     marker.properti = p;
-    marker.grup = grupCluster[p.kategori];
+    marker.grup = grupCluster[p.layer];
     semuaMarker.push(marker);
-    grupCluster[p.kategori].addLayer(marker);
+    grupCluster[p.layer].addLayer(marker);
   }
 
   // Layer control sesuai panduan: ganti basemap dan hidup/matikan layer,
@@ -210,7 +215,7 @@ function terapkanFilter() {
     if (cocok && !marker.grup.hasLayer(marker)) marker.grup.addLayer(marker);
     if (!cocok && marker.grup.hasLayer(marker)) marker.grup.removeLayer(marker);
     // Yang dihitung hanya yang layer kategorinya sedang menyala di peta
-    if (cocok && peta.hasLayer(layerKategori[p.kategori])) tampil++;
+    if (cocok && peta.hasLayer(layerKategori[p.layer || p.kategori])) tampil++;
   }
   document.getElementById("hasil").textContent =
     `Menampilkan ${tampil} dari ${semuaMarker.length} titik`;
@@ -222,17 +227,22 @@ function tampilRekomendasi() {
   const kata = document.getElementById("cari").value.toLowerCase().trim();
   const kotak = document.getElementById("rekomendasi");
   if (!kata) return sembunyiRekomendasi();
-  const hasil = semuaMarker.filter(m => cocokKata(m.properti, kata)).slice(0, 6);
+  // Yang bernama asli di depan, nama generik belakangan
+  const hasil = semuaMarker.filter(m => cocokKata(m.properti, kata))
+    .sort((a, b) => (a.properti.generik || 0) - (b.properti.generik || 0)).slice(0, 6);
   if (!hasil.length) return sembunyiRekomendasi();
   kotak.innerHTML = "";
   for (const marker of hasil) {
     const p = marker.properti;
     const tombol = document.createElement("button");
-    tombol.innerHTML = `<span class="nama">${p.nama}</span>
-      <span class="meta">${p.kategori} · Kec. ${p.kecamatan}</span>`;
+    const meta = [p.kategori, p.kecamatan && `Kec. ${p.kecamatan}`, p.alamat]
+      .filter(Boolean).join(" · ");
+    tombol.innerHTML = `<span class="nama">${esc(p.nama)}</span>
+      <span class="meta">${esc(meta)}</span>`;
     tombol.onclick = () => {
       sembunyiRekomendasi();
-      if (!peta.hasLayer(layerKategori[p.kategori])) layerKategori[p.kategori].addTo(peta);
+      const layer = layerKategori[p.layer || p.kategori];
+      if (!peta.hasLayer(layer)) layer.addTo(peta);
       document.getElementById("cari").value = p.nama;
       terapkanFilter();
       // Zoom 17 di atas disableClusteringAtZoom, marker POI pasti lepas dari cluster
