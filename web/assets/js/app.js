@@ -1,5 +1,5 @@
-// Peta Pariwisata Kabupaten Rembang - Topik 5 Responsi Praktikum SIG
-// Data: dataset.geojson hasil pengolahan QGIS (CRS EPSG:4326)
+// Pariwisata Kabupaten Rembang - peta wisata & fasilitas publik
+// Data: dataset.geojson kurasi hasil pengolahan QGIS (CRS EPSG:4326) + pois.geojson OpenStreetMap
 
 // Kategori utama tampil di panel filter dan menyala sejak awal,
 // fasilitas di balik bagian "Fasilitas" dan mati secara default.
@@ -46,7 +46,7 @@ const layerKategori = {}, grupKurasi = {}, grupCluster = {};
 for (const kategori of Object.keys(WARNA)) {
   grupKurasi[kategori] = L.layerGroup();
   grupCluster[kategori] = L.markerClusterGroup({
-    maxClusterRadius: 45, disableClusteringAtZoom: 16, showCoverageOnHover: false
+    maxClusterRadius: 65, disableClusteringAtZoom: 16, spiderfyOnMaxZoom: true, showCoverageOnHover: false
   });
   layerKategori[kategori] = L.layerGroup([grupKurasi[kategori], grupCluster[kategori]]);
   if (KATEGORI_UTAMA.includes(kategori)) layerKategori[kategori].addTo(peta);
