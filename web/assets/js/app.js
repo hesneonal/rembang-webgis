@@ -12,6 +12,13 @@ const peta = L.map("map", { zoomControl: false });
 L.control.zoom({ position: "bottomleft" }).addTo(peta);
 L.control.scale({ imperial: false, position: "bottomleft" }).addTo(peta);
 
+// Tombol Filter hanya tampil di HP (CSS), panelnya jadi lembar overlay.
+const tombolFilter = document.getElementById("tombol-filter");
+tombolFilter.addEventListener("click", () => {
+  const buka = document.getElementById("panel-filter").classList.toggle("buka");
+  tombolFilter.setAttribute("aria-expanded", buka);
+});
+
 // Dua basemap: peta jalan OSM dan citra satelit Esri, diganti lewat L.control.layers
 const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"

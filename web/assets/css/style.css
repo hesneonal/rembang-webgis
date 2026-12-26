@@ -220,3 +220,44 @@ body.basemap-satelit .leaflet-control-attribution {
   color: var(--tinta-lembut);
 }
 body.basemap-satelit .leaflet-control-attribution a { color: var(--biru); }
+
+/* Tombol Filter: hanya HP, desktop panelnya selalu tampil */
+#tombol-filter { display: none; }
+
+/* HP: judul ringkas, filter di balik tombol, cari full-width di bawah */
+@media (max-width: 640px) {
+  #judul {
+    top: 12px; left: 12px; max-width: calc(100vw - 128px);
+    padding: 12px 14px; border-radius: 20px;
+  }
+  #judul .kicker { font-size: 10.5px; }
+  #judul h1 { font-size: 19px; margin: 3px 0 0; }
+  #judul .sub { display: none; }
+
+  #tombol-filter {
+    display: block; position: fixed; z-index: 1001; top: 12px; right: 12px;
+    min-height: 44px; padding: 10px 20px; border-radius: 999px;
+    font: inherit; font-size: 14px; font-weight: 700; color: var(--tinta); cursor: pointer;
+  }
+  #panel-filter {
+    display: none; top: 66px; right: 12px;
+    width: min(280px, calc(100vw - 24px));
+    max-height: calc(100dvh - 210px); overflow-y: auto; border-radius: 20px;
+  }
+  #panel-filter.buka { display: block; }
+  #layer-control .leaflet-control-layers label { min-height: 40px; margin: 0; }
+  #layer-control input { width: 20px; height: 20px; }
+  #legenda-isi li { min-height: 28px; }
+
+  #panel-cari {
+    width: calc(100vw - 24px);
+    bottom: calc(30px + env(safe-area-inset-bottom));
+  }
+  #cari { padding: 13px 18px; font-size: 16px; }
+  #hasil { margin-top: 7px; }
+  #rekomendasi button { min-height: 44px; }
+
+  /* Zoom + skala naik ke atas panel cari, atribusi tetap di pojok bawah */
+  .leaflet-bottom.leaflet-left { bottom: 124px; }
+  .leaflet-bar a { width: 40px !important; height: 40px !important; line-height: 40px !important; }
+}
