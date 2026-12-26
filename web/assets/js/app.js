@@ -110,7 +110,7 @@ async function muatData() {
   const [data, batas, pois] = await Promise.all([
     fetch("data/dataset.geojson").then(r => r.json()),
     fetch("data/batas_kabupaten.geojson").then(r => r.json()),
-    fetch("data/pois.geojson").then(r => r.json())
+    fetch("data/pois.geojson?v=20261226b").then(r => r.json())
   ]);
 
   batasLayer = L.geoJSON(batas, {
