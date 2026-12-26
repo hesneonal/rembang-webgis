@@ -1,11 +1,23 @@
 // Peta Pariwisata Kabupaten Rembang - Topik 5 Responsi Praktikum SIG
 // Data: dataset.geojson hasil pengolahan QGIS (CRS EPSG:4326)
 
+// Kategori utama tampil di panel filter dan menyala sejak awal,
+// fasilitas di balik bagian "Fasilitas" dan mati secara default.
+const KATEGORI_UTAMA = ["Sejarah & Budaya", "Alam & Pantai", "Religi", "Kuliner", "Belanja & Pasar", "Penginapan"];
+const KATEGORI_FASILITAS = ["Kesehatan", "Pendidikan", "Transportasi & Layanan", "Taman & Ruang Publik", "Layanan Publik"];
 const WARNA = {
   "Sejarah & Budaya": "#9E493D",
   "Alam & Pantai": "#2E7D6B",
   "Religi": "#526D91",
-  "Kuliner & Belanja": "#C18A43"
+  "Kuliner": "#C18A43",
+  "Belanja & Pasar": "#A66A2E",
+  "Penginapan": "#7A5C9E",
+  // Fasilitas sengaja redup biar marker wisata tetap yang menonjol
+  "Kesehatan": "#8FA3A0",
+  "Pendidikan": "#93A0B4",
+  "Transportasi & Layanan": "#9AA0A6",
+  "Taman & Ruang Publik": "#8FA98F",
+  "Layanan Publik": "#A8A29A"
 };
 
 const peta = L.map("map", { zoomControl: false });
@@ -28,37 +40,77 @@ const satelit = L.tileLayer(
   { maxZoom: 19, attribution: "Esri World Imagery" }
 );
 
-const layerKategori = {};
-for (const kategori of Object.keys(WARNA)) layerKategori[kategori] = L.layerGroup().addTo(peta);
+// Tiap kategori: grup kurasi (marker besar, tidak di-cluster) + cluster POI OSM,
+// dibungkus satu layerGroup biar satu centang di L.control.layers mengatur keduanya.
+const layerKategori = {}, grupKurasi = {}, grupCluster = {};
+for (const kategori of Object.keys(WARNA)) {
+  grupKurasi[kategori] = L.layerGroup();
+  grupCluster[kategori] = L.markerClusterGroup({
+    maxClusterRadius: 45, disableClusteringAtZoom: 16, showCoverageOnHover: false
+  });
+  layerKategori[kategori] = L.layerGroup([grupKurasi[kategori], grupCluster[kategori]]);
+  if (KATEGORI_UTAMA.includes(kategori)) layerKategori[kategori].addTo(peta);
+}
+peta.attributionControl.addAttribution("Data POI &copy; OpenStreetMap contributors");
 const semuaMarker = [];
 let batasLayer;
 
-function ikon(kategori) {
+function ikon(kategori, jenis) {
+  // jenis: "kurasi" pin besar, "poi" pin kecil, "fasilitas" titik kecil redup
+  if (jenis === "fasilitas") return L.divIcon({
+    className: "",
+    html: `<div class="titik-fasilitas" style="background:${WARNA[kategori]}"></div>`,
+    iconSize: [10, 10], iconAnchor: [5, 5], popupAnchor: [0, -6]
+  });
+  const kecil = jenis === "poi";
   return L.divIcon({
     className: "",
-    html: `<div class="pin" style="background:${WARNA[kategori]}"></div>`,
-    iconSize: [20, 20],
-    iconAnchor: [10, 19],
-    popupAnchor: [0, -18]
+    html: `<div class="pin${kecil ? " pin-kecil" : ""}" style="background:${WARNA[kategori]}"></div>`,
+    iconSize: kecil ? [14, 14] : [20, 20],
+    iconAnchor: kecil ? [7, 13] : [10, 19],
+    popupAnchor: [0, kecil ? -12 : -18]
   });
+}
+
+// Nama/alamat OSM dari kontributor publik, jangan sampai jadi HTML mentah.
+function esc(teks) {
+  return String(teks ?? "").replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function isiPopup(p, lat, lng) {
   const rute = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+  // Hanya field yang ada yang ditampilkan; jam buka/telepon kosong tidak dikarang.
+  const baris = [];
+  if (p.deskripsi) baris.push(`<p>${esc(p.deskripsi)}</p>`);
+  if (p.alamat) baris.push(`<p><b>Alamat:</b> ${esc(p.alamat)}${p.kecamatan ? `, Kec. ${esc(p.kecamatan)}` : ""}</p>`);
+  if (p.cuisine) baris.push(`<p><b>Masakan:</b> ${esc(p.cuisine)}</p>`);
+  if (p.opening_hours) baris.push(`<p><b>Jam buka:</b> ${esc(p.opening_hours)}</p>`);
+  if (p.phone) baris.push(`<p><b>Telepon:</b> ${esc(p.phone)}</p>`);
+  if (/^https?:\/\//.test(p.website || ""))
+    baris.push(`<p><a href="${esc(p.website)}" target="_blank" rel="noopener">Website</a></p>`);
   return `<div class="popup">
-    <h3>${p.nama}</h3>
-    <p class="kat" style="color:${WARNA[p.kategori]}">${p.kategori}</p>
-    <p>${p.deskripsi}</p>
-    <p><b>Alamat:</b> ${p.alamat}, Kec. ${p.kecamatan}</p>
+    <h3>${esc(p.nama)}</h3>
+    <p class="kat" style="color:${WARNA[p.kategori]}">${esc(p.kategori)}</p>
+    ${baris.join("")}
     <p><b>Koordinat:</b> ${lat.toFixed(6)}, ${lng.toFixed(6)}</p>
+    ${p.sumber ? `<p class="sumber">Sumber data: ${esc(p.sumber)}</p>` : ""}
     <a href="${rute}" target="_blank" rel="noopener">Rute Google Maps</a>
   </div>`;
 }
 
+// Kategori kurasi lama "Kuliner & Belanja" dipecah mengikuti taksonomi baru,
+// dataset.geojson-nya sendiri tidak diubah.
+function kategoriKurasi(p) {
+  if (p.kategori !== "Kuliner & Belanja") return p.kategori;
+  return /pasar|batik|pelabuhan/i.test(p.nama) ? "Belanja & Pasar" : "Kuliner";
+}
+
 async function muatData() {
-  const [data, batas] = await Promise.all([
+  const [data, batas, pois] = await Promise.all([
     fetch("data/dataset.geojson").then(r => r.json()),
-    fetch("data/batas_kabupaten.geojson").then(r => r.json())
+    fetch("data/batas_kabupaten.geojson").then(r => r.json()),
+    fetch("data/pois.geojson").then(r => r.json())
   ]);
 
   batasLayer = L.geoJSON(batas, {
@@ -68,26 +120,56 @@ async function muatData() {
   peta.fitBounds(batasLayer.getBounds(), { padding: [30, 30] });
 
   for (const fitur of data.features) {
-    const p = fitur.properties;
+    const p = { ...fitur.properties, kategori: kategoriKurasi(fitur.properties) };
     // Posisi dari geometry GeoJSON, bukan kolom atribut:
     // setelah titik digeser di QGIS, geometry berubah tapi kolom atribut tidak ikut.
     const [lng, lat] = fitur.geometry.coordinates;
-    const marker = L.marker([lat, lng], { icon: ikon(p.kategori) })
+    const marker = L.marker([lat, lng], { icon: ikon(p.kategori, "kurasi") })
       .bindPopup(isiPopup(p, lat, lng))
       .bindTooltip(p.nama, { direction: "top", offset: [0, -18] });
     marker.properti = p;
+    marker.grup = grupKurasi[p.kategori];
     semuaMarker.push(marker);
-    layerKategori[p.kategori].addLayer(marker);
+    grupKurasi[p.kategori].addLayer(marker);
+  }
+
+  // POI OpenStreetMap, sudah didedupe lawan 24 destinasi kurasi di pois.geojson
+  for (const fitur of pois.features) {
+    const p = fitur.properties;
+    if (!layerKategori[p.kategori]) continue;
+    const [lng, lat] = fitur.geometry.coordinates;
+    const fasilitas = KATEGORI_FASILITAS.includes(p.kategori);
+    const marker = L.marker([lat, lng], { icon: ikon(p.kategori, fasilitas ? "fasilitas" : "poi") })
+      .bindPopup(isiPopup(p, lat, lng))
+      .bindTooltip(p.nama, { direction: "top", offset: [0, -12] });
+    marker.properti = p;
+    marker.grup = grupCluster[p.kategori];
+    semuaMarker.push(marker);
+    grupCluster[p.kategori].addLayer(marker);
   }
 
   // Layer control sesuai panduan: ganti basemap dan hidup/matikan layer,
   // wadahnya dipindah masuk panel filter biar tampilannya menyatu.
+  const overlay = {};
+  for (const k of KATEGORI_UTAMA) overlay[k] = layerKategori[k];
+  overlay["Batas Kabupaten"] = batasLayer;
+  for (const k of KATEGORI_FASILITAS) overlay[k] = layerKategori[k];
   const kontrolLayer = L.control.layers(
-    { "Peta Jalan": osm, "Satelit": satelit },
-    { ...layerKategori, "Batas Kabupaten": batasLayer },
-    { collapsed: false }
+    { "Peta Jalan": osm, "Satelit": satelit }, overlay, { collapsed: false }
   ).addTo(peta);
-  document.getElementById("layer-control").appendChild(kontrolLayer.getContainer());
+  const wadah = document.getElementById("layer-control");
+  wadah.appendChild(kontrolLayer.getContainer());
+
+  // Tingkat dua: label fasilitas dipindah ke <details> "Fasilitas" di dalam
+  // daftar overlay yang sama, mekanisme centangnya tetap L.control.layers.
+  const daftar = wadah.querySelector(".leaflet-control-layers-overlays");
+  const rincian = document.createElement("details");
+  rincian.className = "fasilitas";
+  rincian.innerHTML = "<summary>Fasilitas</summary>";
+  for (const label of [...daftar.querySelectorAll("label")])
+    if (KATEGORI_FASILITAS.includes(label.textContent.trim())) rincian.appendChild(label);
+  daftar.appendChild(rincian);
+  peta.on("overlayadd overlayremove", terapkanFilter);
 
   peta.on("baselayerchange", e => {
     document.body.classList.toggle("basemap-satelit", e.layer === satelit);
@@ -98,9 +180,13 @@ async function muatData() {
 }
 
 function buatPanelFilter() {
-  document.getElementById("legenda-isi").innerHTML = Object.entries(WARNA)
-    .map(([k, w]) => `<li><span class="titik" style="background:${w}"></span>${k}</li>`)
-    .join("");
+  document.getElementById("legenda-isi").innerHTML =
+    KATEGORI_UTAMA.map(k => `<li><span class="titik" style="background:${WARNA[k]}"></span>${k}</li>`).join("") +
+    `<li><span class="titik" style="background:#9AA0A6"></span>Fasilitas (titik kecil)</li>`;
+  const atribusi = document.createElement("p");
+  atribusi.id = "atribusi-data";
+  atribusi.textContent = "Data fasilitas © OpenStreetMap contributors";
+  document.getElementById("panel-filter").appendChild(atribusi);
 
   const cari = document.getElementById("cari");
   cari.addEventListener("input", () => { terapkanFilter(); tampilRekomendasi(); });
@@ -111,8 +197,8 @@ function buatPanelFilter() {
 }
 
 function cocokKata(p, kata) {
-  return !kata || [p.nama, p.kategori, p.kecamatan, p.alamat, p.deskripsi]
-    .join(" ").toLowerCase().includes(kata);
+  return !kata || [p.nama, p.kategori, p.kecamatan, p.alamat, p.deskripsi, p.cuisine]
+    .filter(Boolean).join(" ").toLowerCase().includes(kata);
 }
 
 function terapkanFilter() {
@@ -121,12 +207,13 @@ function terapkanFilter() {
   for (const marker of semuaMarker) {
     const p = marker.properti;
     const cocok = cocokKata(p, kata);
-    const layer = layerKategori[p.kategori];
-    if (cocok && !layer.hasLayer(marker)) layer.addLayer(marker);
-    if (!cocok && layer.hasLayer(marker)) layer.removeLayer(marker);
-    if (cocok) tampil++;
+    if (cocok && !marker.grup.hasLayer(marker)) marker.grup.addLayer(marker);
+    if (!cocok && marker.grup.hasLayer(marker)) marker.grup.removeLayer(marker);
+    // Yang dihitung hanya yang layer kategorinya sedang menyala di peta
+    if (cocok && peta.hasLayer(layerKategori[p.kategori])) tampil++;
   }
-  document.getElementById("hasil").textContent = `Menampilkan ${tampil} dari ${semuaMarker.length} destinasi`;
+  document.getElementById("hasil").textContent =
+    `Menampilkan ${tampil} dari ${semuaMarker.length} titik`;
 }
 
 // Rekomendasi pencarian: ketik "karti" muncul Museum/Makam/Taman Batik Kartini,
@@ -148,8 +235,9 @@ function tampilRekomendasi() {
       if (!peta.hasLayer(layerKategori[p.kategori])) layerKategori[p.kategori].addTo(peta);
       document.getElementById("cari").value = p.nama;
       terapkanFilter();
-      peta.flyTo(marker.getLatLng(), 15);
-      marker.openPopup();
+      // Zoom 17 di atas disableClusteringAtZoom, marker POI pasti lepas dari cluster
+      peta.flyTo(marker.getLatLng(), 17);
+      setTimeout(() => marker.openPopup(), 900);
     };
     kotak.appendChild(tombol);
   }
