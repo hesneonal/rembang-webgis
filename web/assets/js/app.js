@@ -91,7 +91,13 @@ function isiPopup(p, lat, lng) {
   if (p.phone) baris.push(`<p><b>Telepon:</b> ${esc(p.phone)}</p>`);
   if (/^https?:\/\//.test(p.website || ""))
     baris.push(`<p><a href="${esc(p.website)}" target="_blank" rel="noopener">Website</a></p>`);
-  return `<div class="popup">
+  // Foto hanya destinasi kurasi yang punya foto Wikimedia Commons berlisensi bebas;
+  // kredit fotografer + lisensi wajib tampil, sumbernya ditautkan.
+  const foto = /^https:\/\//.test(p.foto || "") ? `
+    <img class="foto" src="${esc(p.foto)}" alt="${esc(p.nama)}" loading="lazy">
+    <p class="kredit">Foto: ${esc(p.foto_kredit)}${/^https:\/\//.test(p.foto_sumber || "")
+      ? ` · <a href="${esc(p.foto_sumber)}" target="_blank" rel="noopener">Wikimedia Commons</a>` : ""}</p>` : "";
+  return `<div class="popup">${foto}
     <h3>${esc(p.nama)}</h3>
     <p class="kat" style="color:${WARNA[p.kategori]}">${esc(p.kategori)}</p>
     ${baris.join("")}
@@ -110,7 +116,7 @@ function kategoriKurasi(p) {
 
 async function muatData() {
   const [data, batas, pois] = await Promise.all([
-    fetch("data/dataset.geojson").then(r => r.json()),
+    fetch("data/dataset.geojson?v=20261227").then(r => r.json()),
     fetch("data/batas_kabupaten.geojson").then(r => r.json()),
     fetch("data/pois.geojson?v=20261226c").then(r => r.json())
   ]);
@@ -127,7 +133,7 @@ async function muatData() {
     // setelah titik digeser di QGIS, geometry berubah tapi kolom atribut tidak ikut.
     const [lng, lat] = fitur.geometry.coordinates;
     const marker = L.marker([lat, lng], { icon: ikon(p.kategori, "kurasi") })
-      .bindPopup(isiPopup(p, lat, lng))
+      .bindPopup(isiPopup(p, lat, lng), { maxWidth: 320 })
       .bindTooltip(p.nama, { direction: "top", offset: [0, -18] });
     marker.properti = p;
     marker.grup = grupKurasi[p.kategori];
