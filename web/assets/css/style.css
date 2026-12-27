@@ -298,3 +298,50 @@ body.basemap-satelit .leaflet-control-attribution a { color: var(--biru); }
   font-size: inherit; font-weight: 400; text-decoration: underline;
 }
 .popup .kredit a:hover { background: none; }
+
+/* Dekat Saya: tombol di panel judul, daftar terdekat panel kaca kiri */
+#tombol-dekat {
+  margin-top: 12px; padding: 9px 18px; border: 0; border-radius: 999px;
+  background: var(--biru); color: #fff; font: inherit; font-size: 13.5px;
+  font-weight: 700; cursor: pointer; transition: background .18s ease, transform .18s ease;
+}
+#tombol-dekat:hover { background: #0077ed; }
+#tombol-dekat:active { transform: scale(.97); }
+#tombol-dekat:disabled { opacity: .6; cursor: wait; }
+#panel-dekat {
+  position: fixed; z-index: 1000; left: 16px; top: 252px; width: 320px;
+  max-height: calc(100dvh - 380px); overflow-y: auto; padding: 14px 16px;
+  border-radius: 24px; background: var(--kaca-tebal);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  border: 1px solid var(--garis); box-shadow: var(--bayang);
+}
+.dekat-kepala { display: flex; align-items: center; justify-content: space-between; }
+.dekat-kepala h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+#tutup-dekat {
+  width: 30px; height: 30px; border: 0; border-radius: 50%; flex: none;
+  background: rgba(120, 120, 128, .18); color: var(--tinta);
+  font: inherit; font-size: 17px; line-height: 1; cursor: pointer;
+}
+#isi-dekat { margin-top: 8px; }
+#isi-dekat .pesan { margin: 4px 0; font-size: 13.5px; line-height: 1.5; color: var(--tinta-lembut); }
+#isi-dekat button.titik-dekat {
+  display: flex; width: 100%; align-items: baseline; gap: 8px; text-align: left;
+  padding: 10px 4px; border: 0; border-bottom: .5px solid rgba(60, 60, 67, .14);
+  background: none; font: inherit; color: var(--tinta); cursor: pointer;
+}
+#isi-dekat button.titik-dekat:last-child { border-bottom: 0; }
+#isi-dekat button.titik-dekat:hover { background: rgba(255, 255, 255, .45); }
+body.basemap-satelit #isi-dekat button.titik-dekat { border-bottom-color: rgba(255, 255, 255, .12); }
+body.basemap-satelit #isi-dekat button.titik-dekat:hover { background: rgba(255, 255, 255, .12); }
+.titik-dekat .nama { font-weight: 600; font-size: 14px; flex: 1; }
+.titik-dekat .meta { font-size: 12px; color: var(--tinta-lembut); white-space: nowrap; }
+@media (max-width: 640px) {
+  #tombol-dekat { min-height: 40px; margin-top: 10px; padding: 8px 16px; }
+  #panel-dekat {
+    left: 12px; right: 12px; top: auto; width: auto;
+    bottom: calc(118px + env(safe-area-inset-bottom));
+    max-height: 46dvh; border-radius: 20px;
+  }
+  #isi-dekat button.titik-dekat { min-height: 44px; }
+}

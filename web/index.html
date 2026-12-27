@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261227">
+<link rel="stylesheet" href="assets/css/style.css?v=20261227b">
 </head>
 <body>
 <div id="map"></div>
@@ -21,7 +21,16 @@
   <p class="kicker">Peta Wisata &amp; Fasilitas Publik</p>
   <h1>Pariwisata<br>Kabupaten Rembang</h1>
   <p class="sub">24 destinasi kurasi plus ratusan titik wisata &amp; fasilitas publik, dari pesisir Kaliori sampai Sarang.</p>
+  <button id="tombol-dekat" type="button">◎ Dekat Saya</button>
 </header>
+
+<aside id="panel-dekat" hidden aria-label="Titik terdekat dari lokasi saya">
+  <div class="dekat-kepala">
+    <h2>Terdekat dari Saya</h2>
+    <button id="tutup-dekat" type="button" aria-label="Tutup daftar terdekat">×</button>
+  </div>
+  <div id="isi-dekat"></div>
+</aside>
 
 <button id="tombol-filter" class="kaca" aria-expanded="false" aria-controls="panel-filter">Filter</button>
 
@@ -43,6 +52,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<script src="assets/js/app.js?v=20261227"></script>
+<script src="assets/js/app.js?v=20261227b"></script>
 </body>
 </html>

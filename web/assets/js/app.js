@@ -264,6 +264,71 @@ function sembunyiRekomendasi() {
   document.getElementById("rekomendasi").hidden = true;
 }
 
+// Dekat Saya: lokasi pengguna, marker + lingkaran akurasi, 10 titik terdekat
+// dari layer yang sedang menyala. Jarak garis lurus (haversine via Leaflet).
+let grupSaya;
+function formatJarak(meter) {
+  return meter < 1000 ? `${Math.round(meter)} m`
+    : `${(meter / 1000).toFixed(1).replace(".", ",")} km`;
+}
+function tampilPanelDekat(isi) {
+  document.getElementById("isi-dekat").innerHTML = isi;
+  document.getElementById("panel-dekat").hidden = false;
+}
+document.getElementById("tutup-dekat").addEventListener("click", () => {
+  document.getElementById("panel-dekat").hidden = true;
+});
+document.getElementById("tombol-dekat").addEventListener("click", e => {
+  const tombol = e.currentTarget;
+  if (!navigator.geolocation)
+    return tampilPanelDekat(`<p class="pesan">Browser ini tidak mendukung lokasi. Coba buka lewat Chrome atau Safari versi terbaru ya.</p>`);
+  tombol.disabled = true;
+  tombol.textContent = "Mencari lokasi…";
+  navigator.geolocation.getCurrentPosition(posisi => {
+    tombol.disabled = false;
+    tombol.textContent = "◎ Dekat Saya";
+    const saya = L.latLng(posisi.coords.latitude, posisi.coords.longitude);
+    if (grupSaya) grupSaya.remove();
+    grupSaya = L.layerGroup([
+      L.circle(saya, { radius: posisi.coords.accuracy, color: "#0071e3", weight: 1, fillOpacity: .12 }),
+      L.circleMarker(saya, { radius: 8, color: "#fff", weight: 3, fillColor: "#0071e3", fillOpacity: 1 })
+        .bindTooltip("Lokasi saya", { direction: "top" })
+    ]).addTo(peta);
+    peta.flyTo(saya, 14);
+    const terdekat = semuaMarker
+      .filter(m => peta.hasLayer(layerKategori[m.properti.layer || m.properti.kategori]))
+      .map(m => ({ marker: m, jarak: m.getLatLng().distanceTo(saya) }))
+      .sort((a, b) => a.jarak - b.jarak).slice(0, 10);
+    const kotak = document.getElementById("isi-dekat");
+    kotak.innerHTML = terdekat.length ? "" :
+      `<p class="pesan">Tidak ada layer yang menyala. Nyalakan dulu kategorinya di Filter ya.</p>`;
+    for (const { marker, jarak } of terdekat) {
+      const p = marker.properti;
+      const item = document.createElement("button");
+      item.className = "titik-dekat";
+      item.innerHTML = `<span class="nama">${esc(p.nama)}</span>
+        <span class="meta">${esc(p.kategori)} · ${formatJarak(jarak)}</span>`;
+      item.onclick = () => {
+        document.getElementById("cari").value = "";
+        terapkanFilter();
+        peta.flyTo(marker.getLatLng(), 17);
+        setTimeout(() => marker.openPopup(), 900);
+      };
+      kotak.appendChild(item);
+    }
+    document.getElementById("panel-dekat").hidden = false;
+  }, galat => {
+    tombol.disabled = false;
+    tombol.textContent = "◎ Dekat Saya";
+    const pesan = galat.code === 1
+      ? "Izin lokasi ditolak. Aktifkan izin lokasi buat situs ini di pengaturan browser, terus coba lagi ya."
+      : galat.code === 3
+        ? "Lokasi kelamaan dicari. Coba lagi di tempat yang sinyal GPS-nya lebih bagus ya."
+        : "Lokasi tidak bisa ditentukan sekarang. Coba lagi sebentar lagi ya.";
+    tampilPanelDekat(`<p class="pesan">${pesan}</p>`);
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+});
+
 muatData().catch(() => {
   document.getElementById("hasil").textContent =
     "Data gagal dimuat. Jalankan lewat Live Server, jangan buka file langsung.";
