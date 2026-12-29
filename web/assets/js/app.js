@@ -22,7 +22,7 @@ const WARNA = {
   "Nama Generik": "#9AA0A6"
 };
 
-const peta = L.map("map", { zoomControl: false });
+const peta = L.map("map", { zoomControl: false, preferCanvas: true, wheelPxPerZoomLevel: 90 });
 L.control.zoom({ position: "bottomleft" }).addTo(peta);
 L.control.scale({ imperial: false, position: "bottomleft" }).addTo(peta);
 
@@ -48,7 +48,8 @@ const layerKategori = {}, grupKurasi = {}, grupCluster = {};
 for (const kategori of Object.keys(WARNA)) {
   grupKurasi[kategori] = L.layerGroup();
   grupCluster[kategori] = L.markerClusterGroup({
-    maxClusterRadius: 65, disableClusteringAtZoom: 16, spiderfyOnMaxZoom: true, showCoverageOnHover: false
+    maxClusterRadius: 65, disableClusteringAtZoom: 16, spiderfyOnMaxZoom: true, showCoverageOnHover: false,
+    animate: false, chunkedLoading: true
   });
   layerKategori[kategori] = L.layerGroup([grupKurasi[kategori], grupCluster[kategori]]);
   if (KATEGORI_UTAMA.includes(kategori)) layerKategori[kategori].addTo(peta);
