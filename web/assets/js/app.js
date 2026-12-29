@@ -55,7 +55,7 @@ for (const kategori of Object.keys(WARNA)) {
 }
 peta.attributionControl.addAttribution("Data POI &copy; OpenStreetMap contributors");
 const semuaMarker = [];
-let batasLayer;
+let batasLayer, kecamatanLayer;
 
 function ikon(kategori, jenis) {
   // jenis: "kurasi" pin besar, "poi" pin kecil, "fasilitas" titik kecil redup
@@ -115,13 +115,35 @@ function kategoriKurasi(p) {
 }
 
 async function muatData() {
-  const [data, batas, pois] = await Promise.all([
+  const [data, batas, kecamatan, pois] = await Promise.all([
     fetch("data/dataset.geojson?v=20261227").then(r => r.json()),
     fetch("data/batas_kabupaten.geojson").then(r => r.json()),
+    fetch("data/batas_kecamatan.geojson?v=20261229").then(r => r.json()),
     fetch("data/pois.geojson?v=20261226c").then(r => r.json())
   ]);
 
+  // Kecamatan di bawah kabupaten, hover menyorot, klik membuka ringkasannya.
+  // Isian makin pekat mengikuti jumlah destinasi kurasi di kecamatan itu.
+  kecamatanLayer = L.geoJSON(kecamatan, {
+    style: f => ({
+      color: "#77818d", weight: 1, dashArray: "4 4",
+      fillColor: "#60ae17",
+      fillOpacity: Math.min(0.04 + (f.properties.jumlah_destinasi || 0) * 0.035, 0.22)
+    }),
+    onEachFeature: (f, layer) => {
+      const p = f.properties;
+      layer.bindTooltip(p.nama, { sticky: true });
+      layer.bindPopup(`<strong>${p.nama}</strong><br>${p.jumlah_destinasi || 0} destinasi kurasi<br><small>Sumber batas: ${p.sumber}</small>`);
+      layer.on({
+        mouseover: e => e.target.setStyle({ weight: 2, dashArray: null }),
+        mouseout: e => kecamatanLayer.resetStyle(e.target)
+      });
+    }
+  }).addTo(peta);
+
+  // Kabupaten tidak interaktif supaya tidak menelan klik/hover kecamatan.
   batasLayer = L.geoJSON(batas, {
+    interactive: false,
     style: { color: "#60ae17", weight: 2.5, dashArray: "7 5", fillColor: "#60ae17", fillOpacity: 0.04 }
   }).addTo(peta);
   // Buka peta langsung membingkai Kabupaten Rembang
@@ -163,6 +185,7 @@ async function muatData() {
   // wadahnya dipindah masuk panel filter biar tampilannya menyatu.
   const overlay = {};
   for (const k of KATEGORI_UTAMA) overlay[k] = layerKategori[k];
+  overlay["Batas Kecamatan"] = kecamatanLayer;
   overlay["Batas Kabupaten"] = batasLayer;
   for (const k of KATEGORI_FASILITAS) overlay[k] = layerKategori[k];
   const kontrolLayer = L.control.layers(
