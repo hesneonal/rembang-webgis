@@ -22,7 +22,7 @@ const WARNA = {
   "Nama Generik": "#9AA0A6"
 };
 
-const peta = L.map("map", { zoomControl: false, preferCanvas: true, wheelPxPerZoomLevel: 90, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false });
+const peta = L.map("map", { zoomControl: false, preferCanvas: true, wheelPxPerZoomLevel: 90, fadeAnimation: false, markerZoomAnimation: false });
 L.control.zoom({ position: "bottomleft" }).addTo(peta);
 L.control.scale({ imperial: false, position: "bottomleft" }).addTo(peta);
 
