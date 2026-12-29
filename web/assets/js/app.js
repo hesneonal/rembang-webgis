@@ -22,7 +22,7 @@ const WARNA = {
   "Nama Generik": "#9AA0A6"
 };
 
-const peta = L.map("map", { zoomControl: false, preferCanvas: true, wheelPxPerZoomLevel: 90 });
+const peta = L.map("map", { zoomControl: false, preferCanvas: true, wheelPxPerZoomLevel: 90, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false });
 L.control.zoom({ position: "bottomleft" }).addTo(peta);
 L.control.scale({ imperial: false, position: "bottomleft" }).addTo(peta);
 
@@ -35,11 +35,11 @@ tombolFilter.addEventListener("click", () => {
 
 // Dua basemap: peta jalan OSM dan citra satelit Esri, diganti lewat L.control.layers
 const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"
+  maxZoom: 19, updateWhenZooming: false, attribution: "&copy; OpenStreetMap contributors"
 }).addTo(peta);
 const satelit = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  { maxZoom: 19, attribution: "Esri World Imagery" }
+  { maxZoom: 19, updateWhenZooming: false, attribution: "Esri World Imagery" }
 );
 
 // Tiap kategori: grup kurasi (marker besar, tidak di-cluster) + cluster POI OSM,
